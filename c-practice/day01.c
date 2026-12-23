@@ -1,5 +1,5 @@
 #include <stdio.h>
-
+#include <string.h>
 // 第 1 題：交換兩個整數
 void swap(int *a, int *b) {
     // 在這裡寫
@@ -28,6 +28,15 @@ int count_bits(unsigned int n) {
 // 例如 "hello" 變成 "olleh"
 void reverse(char *s) {
     // 在這裡寫
+    int left = 0;
+    int right = strlen(s)-1;
+    while(left < right){
+        char tmp = s[left];
+	s[left] = s[right];
+	s[right] = tmp;
+	left ++;
+	right --;
+    }
 }
 
 int main(void) {
