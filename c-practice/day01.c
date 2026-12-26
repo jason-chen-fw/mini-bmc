@@ -15,11 +15,9 @@ void swap(int *a, int *b) {
 int count_bits(unsigned int n) {
     // 在這裡寫
     int a = 0;
-    while(n>0){
-	if(n%2 == 1){
-	    a+=1;
-	}
-    n/=2;
+    while(n){
+	n = n & (n-1);
+    	a++;
     }
     return a;
 }
