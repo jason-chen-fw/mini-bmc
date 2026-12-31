@@ -16,6 +16,7 @@
 
 ![連到模擬 BMC 的 OpenBMC WebUI](docs/images/14-webui-overview.png)
 
+這個映像檔沒有內建 WebUI，圖中是另外執行 [webui-vue](https://github.com/openbmc/webui-vue) 連到 QEMU 裡的 BMC。
 ```
 ① 外部工具      curl、WebUI     ipmitool
                   │ HTTPS          │ UDP
