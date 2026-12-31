@@ -14,8 +14,10 @@
 
 用 QEMU 模擬 Romulus（ASPEED AST2500）板子，執行 OpenBMC 官方映像檔。
 
+![連到模擬 BMC 的 OpenBMC WebUI](docs/images/14-webui-overview.png)
+
 ```
-① 外部工具      curl            ipmitool
+① 外部工具      curl、WebUI     ipmitool
                   │ HTTPS          │ UDP
 ② 對外窗口      bmcweb          IPMI 服務
                 （Redfish）        │
@@ -57,6 +59,7 @@ busctl get-property xyz.openbmc_project.State.Chassis \
 ### 除錯紀錄
 
 - [PowerState 顯示 On，主機卻沒起來](docs/debug-host-power-on.md)：從 Redfish 狀態、journalctl 追到 FSI 偵測不到主機處理器
+- [IPMI 有事件紀錄，Redfish 和 WebUI 卻是空的](docs/debug-event-log-mismatch.md)：從 WebUI 查到 Redfish、D-Bus，再找到 bmcweb 的編譯設定
 - [用 IPMI 查 SDR、SEL、FRU](docs/ipmi-sdr-sel-fru.md)：判讀結果，並查證 SEL 裡的 hardware failure 是什麼意思
 
 ## C 語言練習
