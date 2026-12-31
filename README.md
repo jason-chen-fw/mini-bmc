@@ -69,6 +69,7 @@ busctl get-property xyz.openbmc_project.State.Chassis \
 
 | 檔案 | 主題 |
 | --- | --- |
+| hello | 環境確認 |
 | day01–day04 | 指標、陣列、字串 |
 | day05 | 位元運算 |
 | day06 | struct 與記憶體對齊 |
@@ -86,4 +87,4 @@ gcc -Wall -g -fsanitize=address c-practice/day10.c -o day10.out && ./day10.out
 
 ## 學習日誌
 
-每天的紀錄在 [`logs/`](logs/)。
+學習過程的紀錄在 [`logs/`](logs/)。
