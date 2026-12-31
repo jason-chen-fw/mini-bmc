@@ -6,8 +6,8 @@
 
 | 項目 | 狀態 |
 | --- | --- |
-| C 語言練習（指標、位元運算、struct、linked list） | 進行中 |
-| 在 QEMU 上執行 OpenBMC，用 Redfish / IPMI 查詢與控制 | 進行中 |
+| C 語言練習（指標、位元運算、struct、linked list、函式指標） | 進行中 |
+| 在 QEMU 上執行 OpenBMC，用 Redfish / IPMI / D-Bus 查詢與除錯 | 完成 |
 | Raspberry Pi 透過 I2C 讀取 MCP9808 溫度感測器 | 尚未開始 |
 
 ## OpenBMC on QEMU
@@ -15,14 +15,18 @@
 用 QEMU 模擬 Romulus（ASPEED AST2500）板子，執行 OpenBMC 官方映像檔。
 
 ```
-電腦
-├─ curl      ── HTTPS 2443 ──┐
-├─ ipmitool  ── UDP   2623 ──┼──> QEMU（模擬 Romulus）
-└─ ssh       ── TCP   3222 ──┘      └─ OpenBMC
-                                       ├─ bmcweb（Redfish）
-                                       ├─ IPMI 服務
-                                       └─ phosphor-*-state-manager（狀態管理）
+① 外部工具      curl            ipmitool
+                  │ HTTPS          │ UDP
+② 對外窗口      bmcweb          IPMI 服務
+                （Redfish）        │
+                  └──── D-Bus ─────┘
+                          │
+③ 服務          狀態管理、感測器、事件紀錄
+                          │
+④ 硬體          kernel driver → I2C / ADC / FSI → 感測器、電源
 ```
+
+QEMU 只模擬 BMC 這一側，沒有模擬主機，所以主機端的感測器沒有讀值。
 
 啟動：
 
@@ -41,6 +45,11 @@ curl -sk -u root:0penBmc https://127.0.0.1:2443/redfish/v1/Managers/bmc
 
 # IPMI：查主機電源狀態
 ipmitool -I lanplus -C 17 -H 127.0.0.1 -p 2623 -U root -P 0penBmc chassis status
+
+# D-Bus：在 BMC 裡直接向狀態服務查電源狀態
+busctl get-property xyz.openbmc_project.State.Chassis \
+  /xyz/openbmc_project/state/chassis0 \
+  xyz.openbmc_project.State.Chassis CurrentPowerState
 ```
 
 ![OpenBMC 開機到登入畫面](docs/images/01-openbmc-boot.png)
@@ -48,6 +57,7 @@ ipmitool -I lanplus -C 17 -H 127.0.0.1 -p 2623 -U root -P 0penBmc chassis status
 ### 除錯紀錄
 
 - [PowerState 顯示 On，主機卻沒起來](docs/debug-host-power-on.md)：從 Redfish 狀態、journalctl 追到 FSI 偵測不到主機處理器
+- [用 IPMI 查 SDR、SEL、FRU](docs/ipmi-sdr-sel-fru.md)：判讀結果，並查證 SEL 裡的 hardware failure 是什麼意思
 
 ## C 語言練習
 
@@ -61,6 +71,8 @@ ipmitool -I lanplus -C 17 -H 127.0.0.1 -p 2623 -U root -P 0penBmc chassis status
 | day07–day08 | linked list 走訪、malloc / free |
 | day09 | 刪除節點 |
 | day10 | 反轉 linked list |
+| day11 | 函式指標：用同一個介面讀不同感測器 |
+| day12 | callback：過熱時執行不同動作 |
 
 編譯時開啟警告和 AddressSanitizer，用來檢查記憶體錯誤：
 
